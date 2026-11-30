@@ -68,9 +68,12 @@ final class ServerConnectionManager: ObservableObject {
 
     /// Fast checks use short timeouts: a home server answers in milliseconds, and
     /// waiting long only happens when it isn't there.
+    ///
+    /// The check never carries the sign-in: the server's public info needs none, and on
+    /// someone else's Wi-Fi a home address can be a different device. Only an address that
+    /// answered with this server's id is used with the token.
     static func test(
         connection: ServerConnection,
-        accessToken: String? = nil,
         matchingServerID serverID: String,
         fast: Bool = false
     ) async throws -> PublicSystemInfo {
@@ -80,10 +83,7 @@ final class ServerConnectionManager: ObservableObject {
         sessionConfiguration.waitsForConnectivity = false
 
         let client = JellyfinClient(
-            configuration: .swiftfinConfiguration(
-                url: connection.url,
-                accessToken: accessToken
-            ),
+            configuration: .swiftfinConfiguration(url: connection.url),
             sessionConfiguration: sessionConfiguration,
             sessionDelegate: URLSessionProxyDelegate(logger: NetworkLogger.swiftfin())
         )
@@ -101,7 +101,6 @@ final class ServerConnectionManager: ObservableObject {
     @MainActor
     static func evaluate(
         server: ServerState,
-        accessToken: String?,
         context: NetworkConnectionContext
     ) async -> Resolution {
         guard context.isSatisfied else { return .unreachable([]) }
@@ -111,7 +110,6 @@ final class ServerConnectionManager: ObservableObject {
 
         guard let reachableConnection = await firstReachableConnection(
             in: candidates,
-            accessToken: accessToken,
             serverID: server.id
         ) else { return .unreachable(candidates) }
 
@@ -127,7 +125,6 @@ final class ServerConnectionManager: ObservableObject {
     /// isn't there never makes the web address wait.
     private static func firstReachableConnection(
         in connections: [ServerConnection],
-        accessToken: String?,
         serverID: String
     ) async -> ServerConnection? {
         let reachable = await withTaskGroup(of: Int?.self) { group in
@@ -137,7 +134,6 @@ final class ServerConnectionManager: ObservableObject {
                     do {
                         _ = try await test(
                             connection: connection,
-                            accessToken: accessToken,
                             matchingServerID: serverID,
                             fast: true
                         )
@@ -265,7 +261,6 @@ final class ServerConnectionManager: ObservableObject {
         let currentConnection = userSession.server.activeServerConnection
         let resolution = await Self.evaluate(
             server: userSession.server,
-            accessToken: userSession.user.accessToken,
             context: context
         )
         guard !Task.isCancelled else { return }

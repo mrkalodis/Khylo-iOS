@@ -130,7 +130,6 @@ final class ServerConnectionViewModel: ViewModel {
         do {
             _ = try await ServerConnectionManager.test(
                 connection: connection,
-                accessToken: userSession?.user.accessToken,
                 matchingServerID: server.id
             )
             let state = ServerConnection.TestState.success
@@ -158,7 +157,6 @@ final class ServerConnectionViewModel: ViewModel {
         } else {
             _ = await ServerConnectionManager.evaluate(
                 server: server,
-                accessToken: userSession?.user.accessToken,
                 context: NetworkConnectionContext.current()
             )
         }
