@@ -26,7 +26,7 @@ struct KhyloAddDeviceScreen: View {
     @State private var isScanning = false
     @FocusState private var isFocused: Bool
 
-    /// Quick Connect codes are six digits.
+    /// Quick Connect codes (and password-reset codes) are six letters and digits.
     private var isComplete: Bool { code.count == 6 }
 
     var body: some View {
@@ -123,16 +123,18 @@ struct KhyloAddDeviceScreen: View {
     private var codeBoxes: some View {
         ZStack {
             TextField("", text: $code)
-                .keyboardType(.numberPad)
+                .keyboardType(.asciiCapable)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
                 .textContentType(.oneTimeCode)
                 .focused($isFocused)
                 .foregroundColor(.clear)
                 .tint(.clear)
                 .onChange(of: code) { _, value in
-                    let digits = String(value.filter(\.isNumber).prefix(6))
-                    if digits != value { code = digits }
+                    let cleaned = Self.cleaned(value)
+                    if cleaned != value { code = cleaned }
                     errorMessage = nil
-                    if digits.count == 6 { approve() }
+                    if cleaned.count == 6 { approve() }
                 }
             HStack(spacing: 10) {
                 ForEach(0 ..< 6, id: \.self) { index in
@@ -188,12 +190,22 @@ struct KhyloAddDeviceScreen: View {
         return "Couldn't reach your server. Check your connection and try again."
     }
 
-    /// The six-digit code in what a QR code holds: a link like ".../#/quickconnect?code=123456", or the bare code.
+    /// The code in what a QR code holds: a link like ".../#/quickconnect?code=AB12CD", or the bare code.
+    /// Codes are six letters and digits; the server reads them in capitals.
     static func code(in text: String) -> String? {
-        if let range = text.range(of: #"code=(\d{6})"#, options: .regularExpression) {
-            return String(text[range].suffix(6))
+        if let range = text.range(of: #"(?i)code=[A-Z0-9]{6}(?![A-Z0-9])"#, options: .regularExpression) {
+            return String(text[range].suffix(6)).uppercased()
         }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.count == 6 && trimmed.allSatisfy(\.isNumber) ? trimmed : nil
+        return trimmed.count == 6 && trimmed.allSatisfy(Self.isCodeCharacter) ? trimmed.uppercased() : nil
+    }
+
+    /// What's typed, kept to the code's letters and digits, in capitals, at most six.
+    static func cleaned(_ value: String) -> String {
+        String(value.uppercased().filter(isCodeCharacter).prefix(6))
+    }
+
+    private static func isCodeCharacter(_ character: Character) -> Bool {
+        character.isASCII && (character.isLetter || character.isNumber)
     }
 }
