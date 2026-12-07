@@ -59,10 +59,6 @@ struct LocalUserSettingsView: View {
 
             if let userSession = imageViewModel.userSession {
                 Section {
-                    ChevronButton(L10n.quickConnect) {
-                        router.route(to: .quickConnectAuthorize(user: userSession.user.data))
-                    }
-
                     ChevronButton(L10n.password) {
                         router.route(to: .resetUserPassword(userID: userSession.user.id))
                     }

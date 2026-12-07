@@ -119,12 +119,6 @@ extension NavigationRoute {
 
     // MARK: - Users
 
-    static func quickConnectAuthorize(user: UserDto) -> NavigationRoute {
-        NavigationRoute(id: "quickConnectAuthorize") {
-            QuickConnectAuthorizeView(user: user)
-        }
-    }
-
     static func resetUserPasswordAdmin(userID: String) -> NavigationRoute {
         NavigationRoute(
             id: "resetUserPasswordAdmin",

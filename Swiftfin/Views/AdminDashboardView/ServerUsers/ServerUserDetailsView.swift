@@ -88,10 +88,6 @@ struct ServerUserDetailsView: View {
                     ChevronButton(L10n.password) {
                         router.route(to: .resetUserPasswordAdmin(userID: userId))
                     }
-
-                    ChevronButton(L10n.quickConnect) {
-                        router.route(to: .quickConnectAuthorize(user: viewModel.user))
-                    }
                 }
             }
 
