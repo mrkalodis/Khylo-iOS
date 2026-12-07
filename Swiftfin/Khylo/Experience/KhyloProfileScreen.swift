@@ -55,14 +55,17 @@ struct KhyloProfileScreen: View {
                     Text("Carry on watching or listening on another of your devices, or bring it here.")
                 }
 
-                Section {
-                    NavigationLink {
-                        KhyloStatsScreen(isPushed: true)
-                    } label: {
-                        Label("Listening Stats", systemImage: "chart.bar")
+                // Listening stats belong to Khylo Music only.
+                if KhyloVariant.isMusic {
+                    Section {
+                        NavigationLink {
+                            KhyloStatsScreen(isPushed: true)
+                        } label: {
+                            Label("Listening Stats", systemImage: "chart.bar")
+                        }
+                    } footer: {
+                        Text("Your weekly stats, quarterly reviews and year-end Wrapped. Private to you.")
                     }
-                } footer: {
-                    Text("Your weekly stats, quarterly reviews and year-end Wrapped. Private to you.")
                 }
 
                 Section {
