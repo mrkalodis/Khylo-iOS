@@ -91,6 +91,11 @@ extension MediaPlayerItem {
 
         let response = try await userSession.client.send(request)
 
+        // Every stream the TV service allows is in use: the app offers the channels that are on.
+        if response.value.errorCode == .rateLimitExceeded {
+            throw KhyloLiveTVBusy()
+        }
+
         let mediaSource: MediaSourceInfo? = {
 
             guard let mediaSources = response.value.mediaSources else { return nil }

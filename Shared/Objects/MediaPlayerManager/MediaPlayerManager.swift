@@ -296,6 +296,10 @@ final class MediaPlayerManager: ViewModel {
         proxy?.stop()
         Container.shared.mediaPlayerManagerPublisher().send(nil)
         Container.shared.mediaPlayerManager.reset()
+
+        if error is KhyloLiveTVBusy {
+            await MainActor.run { KhyloJoinChannel.shared.offer() }
+        }
     }
 
     @Function(\Action.Cases.playNewItem)

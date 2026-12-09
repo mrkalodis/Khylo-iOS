@@ -29,6 +29,7 @@ struct KhyloAppView: View {
     @AppStorage("khylo.hasLiveTV") private var hasLiveTV = false
     @AppStorage("khylo.hasKhyloTV") private var hasKhyloTV = false
     @ObservedObject private var libraryStore = KhyloLibraryStore.shared
+    @ObservedObject private var joinChannel = KhyloJoinChannel.shared
 
     /// Libraries goes back to the library you were last in. The library list comes
     /// up the first time (nothing picked yet) or when you tap Libraries again while
@@ -89,6 +90,9 @@ struct KhyloAppView: View {
         .background(KhyloStyle.canvas.ignoresSafeArea())
         .modifier(KhyloNowPlayingPresenter())
         .overlay { KhyloHandoffNotice() }
+        .sheet(isPresented: $joinChannel.isPresented) {
+            KhyloJoinChannelSheet()
+        }
         .sheet(isPresented: $libraryStore.isPickerPresented) {
             KhyloLibraryPickerSheet()
         }
