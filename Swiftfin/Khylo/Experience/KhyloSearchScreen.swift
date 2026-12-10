@@ -31,7 +31,7 @@ struct KhyloSearchScreen: View {
 
         var prompt: String {
             switch self {
-            case .all: "Movies, shows, music, books"
+            case .all: "Movies, shows, books"
             case .video: "Movies and shows"
             case .music: "Artists, albums, songs"
             case .books: "Books and audiobooks"
@@ -64,7 +64,7 @@ struct KhyloSearchScreen: View {
             switch scope {
             case .all: true
             case .video: types.contains(.movies) || types.contains(.tvshows) || types.isEmpty
-            case .music: types.contains(.music) || types.isEmpty
+            case .music: false
             case .books: hasBooks
             }
         }

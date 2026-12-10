@@ -187,7 +187,7 @@ enum KhyloAPI {
     /// Searches each kind separately so a flood of one kind (e.g. songs)
     /// can't crowd out the rest.
     static func search(_ term: String) async throws -> [BaseItemDto] {
-        let groups: [([BaseItemKind], Int)] = [
+        let all: [([BaseItemKind], Int)] = [
             ([.movie], 20),
             ([.series], 20),
             ([.episode], 12),
@@ -198,6 +198,9 @@ enum KhyloAPI {
             ([.audio], 12),
             ([.tvChannel], 10),
         ]
+        // Music lives in its own app: the main app doesn't search it.
+        let musicKinds: Set<BaseItemKind> = [.musicAlbum, .musicArtist, .audio]
+        let groups = KhyloVariant.isMusic ? all : all.filter { Set($0.0).isDisjoint(with: musicKinds) }
         return try await withThrowingTaskGroup(of: (Int, [BaseItemDto]).self) { group in
             for (index, entry) in groups.enumerated() {
                 group.addTask {

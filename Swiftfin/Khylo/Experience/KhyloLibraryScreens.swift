@@ -39,8 +39,8 @@ final class KhyloLibraryStore: ObservableObject {
         do {
             // Live TV has its own tab.
             libraries = try await KhyloAPI.libraries().filter { library in
-                // Khylo Music only has the music libraries.
-                KhyloVariant.isMusic ? library.collectionType == .music : library.collectionType != .livetv
+                // Khylo Music only has the music libraries; the main app has none (music has its own app).
+                KhyloVariant.isMusic ? library.collectionType == .music : (library.collectionType != .livetv && library.collectionType != .music)
             }
             errorMessage = nil
         } catch {
@@ -102,7 +102,7 @@ struct KhyloLibrariesScreen: View {
                 header: { header(title: "Favorites") }
             ) { term, start, limit in
                 try await KhyloAPI.items(
-                    types: [.movie, .series, .book, .audioBook, .musicAlbum],
+                    types: KhyloVariant.isMusic ? [.musicAlbum] : [.movie, .series, .book, .audioBook],
                     sortBy: [.sortName],
                     isFavorite: true,
                     searchTerm: term,
